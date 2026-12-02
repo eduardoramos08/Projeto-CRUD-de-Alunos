@@ -1,42 +1,60 @@
-const API = 'http://localhost:3000/alunos'
+// =========================================
+// cadastrar.js - Cadastra um novo aluno
+// =========================================
 
-const inputNome = document.getElementById("nome")
-const inputCpf = document.getElementById("cpf")
-const inputCep = document.getElementById("cep")
-const inputUf = document.getElementById("uf")
-const inputRua = document.getElementById("rua")
-const inputNumero = document.getElementById("numero")
-const inputComplemento = document.getElementById("complemento")
-const formAluno = document.getElementById("form-aluno")
+// Endereço da API do back-end
+const API = "http://localhost:3000/alunos";
 
-async function salvar(e) {
-  e.preventDefault();
-  console.log("Salvando aluno");
-  const nome = inputNome.value.trim();
-  const cpf = inputCpf.value.trim();
-  const cep = inputCep.value.trim();
-  const uf = inputUf.value.trim();
-  const rua = inputRua.value.trim();
-  const numero = inputNumero.value.trim();
-  const complemento = inputComplemento.value.trim();
-  if (!nome && !cpf && !numero) {
-    alert("Gentileza preecher os campos")
-  }
+// Pega o formulário pelo id
+const form = document.getElementById("form-aluno");
+
+// Função que roda quando o formulário é enviado
+async function cadastrarAluno(evento) {
+  // Evita que a página recarregue (comportamento padrão do formulário)
+  evento.preventDefault();
+
+  // Monta um objeto com os valores digitados nos campos
   const novoAluno = {
-    nome, cpf, cep, uf, rua, numero, complemento
+    nome: document.getElementById("nome").value.trim(),
+    cpf: document.getElementById("cpf").value.trim(),
+    cep: document.getElementById("cep").value.trim(),
+    uf: document.getElementById("uf").value.trim(),
+    rua: document.getElementById("rua").value.trim(),
+    numero: document.getElementById("numero").value.trim(),
+    complemento: document.getElementById("complemento").value.trim()
+  };
+
+  // Validação simples no front-end
+  if (!novoAluno.nome || !novoAluno.cpf) {
+    alert("Preencha pelo menos Nome e CPF.");
+    return;
   }
 
   try {
-    const requisicao = await fetch(API, {
+    // Envia os dados para a API usando POST
+    const resposta = await fetch(API, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: novoAluno ? JSON.stringify(novoAluno) : undefined
-    })
-    requisicao.status === 201 ? console.log(requisicao.json()) : console.log("Erro na requisição")
-  } catch (error) {
-    console.error(error)
-  }
+      headers: { "Content-Type": "application/json" }, // Avisa que estamos enviando JSON
+      body: JSON.stringify(novoAluno)                   // Converte o objeto para texto JSON
+    });
 
+    const dados = await resposta.json();
+
+    // Se deu erro, mostra a mensagem do back-end
+    if (!resposta.ok) {
+      alert(dados.msg || "Erro ao cadastrar aluno.");
+      return;
+    }
+
+    // Sucesso: avisa e volta para a lista
+    alert(`Aluno "${dados.nome}" cadastrado com sucesso!`);
+    window.location.href = "index.html";
+
+  } catch (erro) {
+    console.error("Erro ao cadastrar:", erro);
+    alert("Erro ao cadastrar aluno. O servidor está rodando?");
+  }
 }
 
-formAluno.addEventListener("submit", salvar)
+// "Escuta" o evento de submit do formulário e chama a função cadastrarAluno
+form.addEventListener("submit", cadastrarAluno);

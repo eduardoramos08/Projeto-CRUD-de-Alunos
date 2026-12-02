@@ -1,62 +1,99 @@
-console.log("Funcionando");
-const urlParametro = new URLSearchParams(window.location.search)
-const id = urlParametro.get("id")
+// =========================================
+// editar.js - Carrega e atualiza um aluno
+// =========================================
 
-console.log("ID do aluno para editar", id)
+// Endereço da API do back-end
+const API = "http://localhost:3000/alunos";
 
-const inputID = document.getElementById("id")
-inputID.value = id;
+// 1) Descobre qual aluno editar lendo o ?id=... da URL
+// Exemplo: editar.html?id=3  ->  id = "3"
+const parametros = new URLSearchParams(window.location.search);
+const id = parametros.get("id");
 
-const API = 'http://localhost:3000/alunos'
+// Pega o formulário
+const form = document.getElementById("form-aluno");
 
+// 2) Ao abrir a página, busca os dados do aluno e preenche o formulário
 async function carregarAluno() {
-    const resposta = await fetch(`${API}/${id}`)
+  // Se não tiver id na URL, não dá para editar
+  if (!id) {
+    alert("Nenhum aluno selecionado para edição.");
+    window.location.href = "index.html";
+    return;
+  }
+
+  try {
+    // Busca o aluno específico: GET /alunos/:id
+    const resposta = await fetch(`${API}/${id}`);
+    const aluno = await resposta.json();
+
     if (!resposta.ok) {
-        throw new Error("Aluno não encontrado")
+      alert(aluno.msg || "Aluno não encontrado.");
+      window.location.href = "index.html";
+      return;
     }
-    const ALUNO = await resposta.json();
-    console.log(ALUNO)
-    document.getElementById("nome").value = ALUNO.nome
-    document.getElementById("cpf").value = ALUNO.cpf
-    document.getElementById("cep").value = ALUNO.cep
-    document.getElementById("uf").value = ALUNO.uf
-    document.getElementById("rua").value = ALUNO.rua
-    document.getElementById("numero").value = ALUNO.numero
-    document.getElementById("complemento").value = ALUNO.complemento
+
+    // Preenche os campos do formulário com os dados do banco
+    document.getElementById("id").value = aluno.id;
+    document.getElementById("nome").value = aluno.nome || "";
+    document.getElementById("cpf").value = aluno.cpf || "";
+    document.getElementById("cep").value = aluno.cep || "";
+    document.getElementById("uf").value = aluno.uf || "";
+    document.getElementById("rua").value = aluno.rua || "";
+    document.getElementById("numero").value = aluno.numero || "";
+    document.getElementById("complemento").value = aluno.complemento || "";
+
+  } catch (erro) {
+    console.error("Erro ao carregar aluno:", erro);
+    alert("Erro ao carregar dados do aluno.");
+  }
 }
 
-async function salvarAluno() {
-    const aluno = {
-        nome: document.getElementById("nome").value,
-        cpf: document.getElementById("cpf").value,
-        cep: document.getElementById("cep").value,
-        uf: document.getElementById("uf").value,
-        rua: document.getElementById("rua").value,
-        numero: document.getElementById("numero").value,
-        complemento: document.getElementById("complemento").value
-    };
+// 3) Ao enviar o formulário, manda os dados atualizados para a API
+async function salvarEdicao(evento) {
+  evento.preventDefault(); // Evita recarregar a página
 
-    try {
-        const resposta = await fetch(`${API}/${id}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(aluno)
-        });
+  // Monta o objeto com os valores atualizados
+  const alunoAtualizado = {
+    nome: document.getElementById("nome").value.trim(),
+    cpf: document.getElementById("cpf").value.trim(),
+    cep: document.getElementById("cep").value.trim(),
+    uf: document.getElementById("uf").value.trim(),
+    rua: document.getElementById("rua").value.trim(),
+    numero: document.getElementById("numero").value.trim(),
+    complemento: document.getElementById("complemento").value.trim()
+  };
 
-        if (!resposta.ok) {
-            const erro = await resposta.json();
-            alert(erro.msg || "Erro ao atualizar aluno");
-            return;
-        }
+  // Validação simples
+  if (!alunoAtualizado.nome || !alunoAtualizado.cpf) {
+    alert("Preencha pelo menos Nome e CPF.");
+    return;
+  }
 
-        const atualizado = await resposta.json();
-        alert(`Aluno ${atualizado.nome} atualizado com sucesso!`);
-        window.location.href = "index.html"; // volta pra lista
-    } catch (error) {
-        console.error(error.message);
-        alert("Erro ao atualizar aluno");
+  try {
+    // Envia a atualização: PUT /alunos/:id
+    const resposta = await fetch(`${API}/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(alunoAtualizado)
+    });
+
+    const dados = await resposta.json();
+
+    if (!resposta.ok) {
+      alert(dados.msg || "Erro ao atualizar aluno.");
+      return;
     }
+
+    alert(`Aluno "${dados.nome}" atualizado com sucesso!`);
+    window.location.href = "index.html"; // Volta para a lista
+
+  } catch (erro) {
+    console.error("Erro ao atualizar:", erro);
+    alert("Erro ao atualizar aluno. O servidor está rodando?");
+  }
 }
 
-
-carregarAluno()
+// Liga os eventos: ao abrir carrega, ao enviar salva
+form.addEventListener("submit", salvarEdicao);
+carregarAluno();

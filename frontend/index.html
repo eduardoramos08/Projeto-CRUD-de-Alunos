@@ -1,36 +1,46 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lista de Alunos</title>
+  <title>CRUD de Alunos</title>
 </head>
-
 <body>
-  <div><a href="cadastrar.html">Cadastrar</a></div>
+  <!-- Página principal: mostra a lista de alunos -->
+
+  <h1>CRUD de Alunos</h1>
+
+  <!-- Link para a página de cadastro -->
+  <p><a href="cadastrar.html">+ Cadastrar novo aluno</a></p>
+
   <h2>Lista de alunos</h2>
 
+  <!-- Tabela onde os alunos serão exibidos -->
   <table border="1" cellpadding="6" cellspacing="0">
     <thead>
       <tr>
         <th>ID</th>
-        <th>NOME</th>
+        <th>Nome</th>
         <th>CPF</th>
         <th>CEP</th>
         <th>UF</th>
-        <th>RUA</th>
-        <th>NÚMERO</th>
-        <th>COMPLEMENTO</th>
-        <th>AÇÕES</th>
+        <th>Rua</th>
+        <th>Número</th>
+        <th>Complemento</th>
+        <th>Ações</th>
       </tr>
     </thead>
-    <tbody id="tbody">
-      <!-- JS vai preencher aqui -->
+
+    <!-- O corpo da tabela começa vazio.
+         O arquivo app.js vai buscar os alunos na API e preencher aqui. -->
+    <tbody id="tabela-alunos">
+      <tr>
+        <td colspan="9">Carregando...</td>
+      </tr>
     </tbody>
   </table>
 
-  <script src="./app.js"></script>
+  <!-- Importa o JavaScript que carrega a tabela e faz a exclusão -->
+  <script src="app.js"></script>
 </body>
-
 </html>

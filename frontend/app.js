@@ -1,77 +1,85 @@
-console.log("app.js funcionando");
+// =========================================
+// app.js - Lista e exclui alunos (index.html)
+// =========================================
 
-const API = 'http://localhost:3000/alunos'
+// Endereço da API do back-end.
+// Como o server.js serve o front, esse endereço funciona ao abrir pelo localhost:3000.
+const API = "http://localhost:3000/alunos";
 
-async function carregarAluno() {
-  if(!id){
-    alert("Nenhum aluno selecionasdo para a edição!");
-    return;
-  }
-  const resposta = await fetch(`${API}/${ID}`)
-  const ALUNO = await resposta.json();
-  console.log(ALUNO)
+// Pega a referência do <tbody> da tabela, onde as linhas serão inseridas
+const tabela = document.getElementById("tabela-alunos");
 
-  document.getElementById("nome").value = ALUNO[0].nome
-  document.getElementById("cpf").value = ALUNO[1].cpf
-
-}
+// Função que busca os alunos no back-end e monta a tabela
 async function carregarTabela() {
-
   try {
-    const resposta = await fetch(API)
-    const ALUNOS = await resposta.json()
-    console.log(ALUNOS)
+    // Faz uma requisição GET para /alunos
+    const resposta = await fetch(API);
 
-    const tbody = document.getElementById("tbody")
+    // Converte a resposta de JSON para um array de objetos JavaScript
+    const alunos = await resposta.json();
 
-    tbody.innerHTML = "<tr><td colspan='10'>Carregando...</td></tr>"
-    tbody.innerHTML = "";
-    tbody.innerHTML = ALUNOS.map(a =>
-      `<tr>
-                <td>${a.id}</td>
-                <td>${a.nome}</td>
-                <td>${a.cpf}</td>
-                <td>${a.cep}</td>
-                <td>${a.uf}</td>
-                <td>${a.rua} senai</td>
-                <td>${a.numero}</td>
-                <td>${a.complemento}</td>
-                <td> 
-                  <button>
-                      <a href="editar.html?id=${a.id}">Editar</a>
-                  </button> 
-                <button onclick="excluirAluno(${a.id})" >
-                    Excluir
-                </button>
-                </td>
-            </tr>`
-    ).join("");
-
-
-  } catch (error) {
-    console.error(error.message)
-
-
-  }
-}
-
-async function excluirAluno(id) {
-  if (!confirm("Tem certeza que deseja excluir?")) return;
-  try {
-    const resposta = await fetch(`http://localhost:3000/alunos/${id}`, {
-      method: "DELETE"
-    });
-
-    if (!resposta.ok) {
-      alert("Erro ao tentar excluir o aluno!");
+    // Se não houver alunos, mostra uma mensagem
+    if (alunos.length === 0) {
+      tabela.innerHTML = "<tr><td colspan='9'>Nenhum aluno cadastrado.</td></tr>";
       return;
     }
 
-    const retorno = await resposta.json();
-    alert(retorno.msg);
-    carregarTabela();
-  } catch (error) {
-    console.error(error.message);
+    // Monta as linhas da tabela.
+    // Usamos os nomes das colunas exatamente como vêm do banco: id, nome, cpf, etc.
+    tabela.innerHTML = alunos.map((aluno) => `
+      <tr>
+        <td>${aluno.id}</td>
+        <td>${aluno.nome}</td>
+        <td>${aluno.cpf}</td>
+        <td>${aluno.cep || ""}</td>
+        <td>${aluno.uf || ""}</td>
+        <td>${aluno.rua || ""}</td>
+        <td>${aluno.numero || ""}</td>
+        <td>${aluno.complemento || ""}</td>
+        <td>
+          <!-- Link para a página de edição, passando o id pela URL -->
+          <a href="editar.html?id=${aluno.id}">Editar</a>
+          <!-- Botão que chama a função de excluir passando o id -->
+          <button onclick="excluirAluno(${aluno.id})">Excluir</button>
+        </td>
+      </tr>
+    `).join("");
+
+  } catch (erro) {
+    // Se der erro (ex: servidor desligado), mostra no console e na tela
+    console.error("Erro ao carregar alunos:", erro);
+    tabela.innerHTML = "<tr><td colspan='9'>Erro ao carregar alunos. O servidor está rodando?</td></tr>";
   }
 }
+
+// Função que exclui um aluno pelo id
+async function excluirAluno(id) {
+  // Pede confirmação antes de excluir
+  const confirmou = confirm("Tem certeza que deseja excluir este aluno?");
+  if (!confirmou) return;
+
+  try {
+    // Faz uma requisição DELETE para /alunos/:id
+    const resposta = await fetch(`${API}/${id}`, {
+      method: "DELETE"
+    });
+
+    const dados = await resposta.json();
+
+    // Se o back-end respondeu com erro, mostra a mensagem
+    if (!resposta.ok) {
+      alert(dados.msg || "Erro ao excluir aluno.");
+      return;
+    }
+
+    // Mostra mensagem de sucesso e recarrega a tabela
+    alert(dados.msg);
+    carregarTabela();
+  } catch (erro) {
+    console.error("Erro ao excluir aluno:", erro);
+    alert("Erro ao excluir aluno.");
+  }
+}
+
+// Quando a página abrir, carrega a tabela automaticamente
 carregarTabela();
